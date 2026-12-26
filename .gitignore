@@ -1,0 +1,22 @@
+# Secrets & local data
+.env
+secrets/
+*.db
+*.db-wal
+*.db-shm
+token.json
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
