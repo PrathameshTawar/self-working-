@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CareerOS — AI Job Hunt Control Plane</title>
+<title>CareerOS — AI Command Centre</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
@@ -16,7 +16,7 @@
   --card:#11131c;
   --card-hover:#161925;
   --border:rgba(255,255,255,0.08);
-  --border-strong:rgba(255,255,255,0.14);
+  --border-strong:rgba(255,255,255,0.15);
   --text:#f4f5f8;
   --muted:#8a90a2;
   --violet:#7c5cff;
@@ -29,7 +29,7 @@
 body{
   background:var(--bg);
   color:var(--text);
-  font:14px/1.5 "Inter",system-ui,-apple-system,sans-serif;
+  font:13.5px/1.5 "Inter",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
   display:flex;
@@ -50,21 +50,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
 button.primary{
   background:linear-gradient(135deg,#7c5cff,#5b3df5);
   border-color:rgba(124,92,255,0.6);
-  color:#fff;
-  font-weight:600;
+  color:#fff;font-weight:600;
 }
-button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.danger{color:var(--coral);border-color:rgba(251,113,133,0.35)}
+input,select,textarea{
+  background:#0d0f17;border:1px solid var(--border);border-radius:8px;
+  padding:8px 11px;color:var(--text);font:13px "Inter",sans-serif;width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(124,92,255,0.55)}
 
 /* Sidebar */
 aside{
-  width:236px;
-  flex-shrink:0;
-  background:var(--sidebar);
+  width:238px;flex-shrink:0;background:var(--sidebar);
   border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  padding:20px 14px;
-  gap:24px;
+  display:flex;flex-direction:column;padding:18px 12px;gap:18px;
 }
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px}
 .brand-logo{
@@ -73,26 +72,22 @@ aside{
   display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;
 }
 .brand-title{font-size:16px;font-weight:700}
-.nav-group{display:flex;flex-direction:column;gap:4px}
-.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 6px}
+.nav-group{display:flex;flex-direction:column;gap:3px}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 10px 4px}
 .nav-item{
   display:flex;align-items:center;justify-content:space-between;
-  padding:9px 12px;border-radius:8px;color:var(--muted);
-  border:1px solid transparent;background:transparent;width:100%;text-align:left;
+  padding:8px 10px;border-radius:8px;color:var(--muted);
+  border:1px solid transparent;background:transparent;width:100%;text-align:left;font-size:13px;
 }
-.nav-item.active{
-  background:rgba(124,92,255,0.14);
-  border-color:rgba(124,92,255,0.28);
-  color:#fff;
-}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.nav-item.active{background:rgba(124,92,255,0.14);border-color:rgba(124,92,255,0.28);color:#fff;font-weight:600}
 .nav-badge{font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,0.07);color:var(--text)}
 .user-card{
-  margin-top:auto;
-  display:flex;align-items:center;gap:10px;
+  margin-top:auto;display:flex;align-items:center;gap:10px;
   padding:10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.02);
 }
 .avatar{
-  width:32px;height:32px;border-radius:50%;
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
   background:linear-gradient(135deg,#38bdf8,#7c5cff);
   display:grid;place-items:center;font-weight:600;font-size:12px;
 }
@@ -100,64 +95,41 @@ aside{
 /* Main Shell */
 .shell{flex:1;min-width:0;display:flex;flex-direction:column}
 header{
-  height:64px;
-  border-bottom:1px solid var(--border);
-  padding:0 28px;
-  display:flex;align-items:center;gap:16px;
+  height:60px;border-bottom:1px solid var(--border);padding:0 26px;
+  display:flex;align-items:center;gap:14px;
 }
-.search-box{
-  flex:1;max-width:380px;
-  background:var(--card);border:1px solid var(--border);border-radius:8px;
-  padding:7px 12px;color:var(--text);font:13px "Inter",sans-serif;
-}
-.search-box:focus{outline:none;border-color:rgba(124,92,255,0.5)}
+.search-box{max-width:340px;background:var(--card)}
 .status-pill{
-  margin-left:auto;
-  display:flex;align-items:center;gap:8px;
-  padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);
   font-size:12px;color:var(--muted);
 }
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
 body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
-#stopBtn{
-  color:var(--coral);border-color:rgba(251,113,133,0.35);
-  position:relative;overflow:hidden;min-width:148px;user-select:none;
-}
-#stopBtn i{position:absolute;inset:0;background:rgba(251,113,133,0.22);transform:scaleX(0);transform-origin:left}
-#stopBtn.holding i{transform:scaleX(1);transition:transform .9s linear}
 
-/* Content */
-.content{padding:24px 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:1440px;width:100%}
+.content{padding:24px 28px 44px;display:flex;flex-direction:column;gap:20px;max-width:1420px;width:100%}
 .top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.top-row h1{font-size:24px;font-weight:700}
-.top-row p{color:var(--muted);font-size:13px;margin-top:4px}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
+.top-row h1{font-size:22px;font-weight:700}
+.top-row p{color:var(--muted);font-size:13px;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* KPI Grid */
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.kpi{
-  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
-  display:flex;flex-direction:column;gap:8px;
-}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 18px;display:flex;flex-direction:column;gap:6px}
 .kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
-.kpi-val{font:700 26px "Plus Jakarta Sans",sans-serif;letter-spacing:-0.02em}
+.kpi-val{font:700 25px "Plus Jakarta Sans",sans-serif;letter-spacing:-0.02em}
 .kpi-delta{font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(52,211,153,0.12);color:var(--mint)}
 .kpi-delta.warn{background:rgba(251,191,36,0.12);color:var(--amber)}
 
-/* Bento Main Grid */
 .bento{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
-.panel{
-  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
-  display:flex;flex-direction:column;gap:14px;
-}
-.panel-head{display:flex;justify-content:space-between;align-items:center}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .panel-head h2{font-size:15px;font-weight:600}
 .panel-sub{font-size:12px;color:var(--muted)}
 
-/* Three.js AI Orb Card */
 .orb-wrap{
-  position:relative;height:250px;border-radius:12px;overflow:hidden;
-  background:radial-gradient(circle at 50% 50%, rgba(124,92,255,0.14), rgba(9,10,15,0.9) 70%);
+  position:relative;height:240px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%, rgba(124,92,255,0.15), rgba(9,10,15,0.92) 70%);
   border:1px solid var(--border);
 }
 .orb-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
@@ -168,42 +140,34 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
 .orb-caption{font-size:12px;color:var(--muted)}
 .orb-caption strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
 
-/* Lists / Tables */
 .list{display:flex;flex-direction:column}
 .item-row{
   display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;
-  padding:12px 10px;border-top:1px solid var(--border);width:100%;text-align:left;
+  padding:11px 8px;border-top:1px solid var(--border);width:100%;text-align:left;
   background:transparent;border-left:0;border-right:0;border-bottom:0;border-radius:0;
 }
 .item-row:hover{background:var(--card-hover)}
 .score-pill{
-  font:700 14px "Plus Jakarta Sans",sans-serif;
-  text-align:center;padding:6px 0;border-radius:8px;
+  font:700 13px "Plus Jakarta Sans",sans-serif;text-align:center;padding:6px 0;border-radius:8px;
   background:rgba(124,92,255,0.14);color:#c4b5fd;border:1px solid rgba(124,92,255,0.25);
 }
-.item-title{font-weight:600;font-size:13.5px;color:var(--text)}
+.item-title{font-weight:600;font-size:13px;color:var(--text)}
 .item-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.tag-chip{
-  font-size:11px;padding:3px 9px;border-radius:99px;
-  border:1px solid var(--border);color:var(--muted);white-space:nowrap;
-}
+.tag-chip{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
 .tag-chip.ok{border-color:rgba(52,211,153,0.3);color:var(--mint);background:rgba(52,211,153,0.08)}
 .tag-chip.pending{border-color:rgba(251,191,36,0.3);color:var(--amber);background:rgba(251,191,36,0.08)}
+.tag-chip.bad{border-color:rgba(251,113,133,0.3);color:var(--coral);background:rgba(251,113,133,0.08)}
 
-.detail-box{
-  background:rgba(255,255,255,0.02);border-top:1px solid var(--border);
-  padding:12px 14px 14px 74px;font-size:12.5px;color:var(--muted);
-}
+.detail-box{background:rgba(255,255,255,0.02);border-top:1px solid var(--border);padding:12px 14px 14px 72px;font-size:12.5px;color:var(--muted)}
 .detail-box pre{white-space:pre-wrap;font:inherit;color:var(--text);margin:6px 0 12px;line-height:1.55}
-.steps-bar{display:flex;gap:4px;margin-top:6px;max-width:160px}
+.steps-bar{display:flex;gap:4px;margin-top:6px;max-width:150px}
 .steps-bar span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.1)}
 .steps-bar span.on{background:var(--mint)}
 
-.audit-row{
-  display:flex;justify-content:space-between;gap:12px;padding:9px 0;
-  border-top:1px solid var(--border);font-size:12px;color:var(--muted);
-}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.audit-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
 .audit-row strong{color:var(--text);font-weight:500}
+.hidden{display:none!important}
 
 #toast{
   position:fixed;right:24px;bottom:24px;background:#f4f5f8;color:#090a0f;
@@ -211,12 +175,7 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
   opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;
 }
 #toast.show{opacity:1}
-
-@media(max-width:1080px){
-  aside{display:none}
-  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bento{grid-template-columns:1fr}
-}
+@media(max-width:1080px){aside{display:none}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bento,.grid-2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -225,107 +184,195 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
     <div class="brand-logo">C</div>
     <div>
       <div class="brand-title">CareerOS</div>
-      <div style="font-size:11px;color:var(--muted)">v1.1 Hybrid Control</div>
+      <div style="font-size:11px;color:var(--muted)">AI Command Centre</div>
     </div>
   </div>
   <div class="nav-group">
-    <div class="nav-label">Workspace</div>
-    <button class="nav-item active" data-tab="overview"><span>Overview</span><span class="nav-badge" id="navOpps">0</span></button>
-    <button class="nav-item" data-tab="outreach"><span>Outreach Queue</span><span class="nav-badge" id="navPending">0</span></button>
-    <button class="nav-item" data-tab="audit"><span>Audit Trail</span><span class="nav-badge" id="navAudit">0</span></button>
+    <div class="nav-label">Command</div>
+    <button class="nav-item active" data-tab="overview"><span>Overview</span><span class="nav-badge" id="bOverview">Live</span></button>
+    <button class="nav-item" data-tab="opportunities"><span>Opportunities</span><span class="nav-badge" id="bOpps">0</span></button>
+    <button class="nav-item" data-tab="applications"><span>Applications</span><span class="nav-badge" id="bApps">0</span></button>
+    <button class="nav-item" data-tab="network"><span>Network</span><span class="nav-badge" id="bContacts">0</span></button>
+    <button class="nav-item" data-tab="outreach"><span>Outreach</span><span class="nav-badge" id="bOutreach">0</span></button>
+    <button class="nav-item" data-tab="interviews"><span>Interview Prep</span></button>
+    <div class="nav-label">Operations</div>
+    <button class="nav-item" data-tab="agents"><span>Agents & Logs</span><span class="nav-badge" id="bAudit">0</span></button>
+    <button class="nav-item" data-tab="analytics"><span>Analytics</span></button>
+    <button class="nav-item" data-tab="settings"><span>Settings</span></button>
   </div>
   <div class="user-card">
     <div class="avatar">PT</div>
     <div>
       <div style="font-size:13px;font-weight:600">Prathamesh Tawar</div>
-      <div style="font-size:11px;color:var(--muted)">Pune · ₹60–70 LPA target</div>
+      <div style="font-size:11px;color:var(--muted)">Pune · ₹60–70 LPA</div>
     </div>
   </div>
 </aside>
 
 <div class="shell">
   <header>
-    <input class="search-box" id="searchInput" type="search" placeholder="Filter roles, companies, or emails...">
+    <input class="search-box" id="searchInput" type="search" placeholder="Search roles, companies, contacts, or events...">
     <div class="status-pill" role="status"><span class="dot"></span><span id="stateText">Connecting...</span></div>
-    <button id="stopBtn"><i></i><span>Hold to stop</span></button>
   </header>
 
   <main class="content">
-    <div class="top-row">
-      <div>
-        <h1 id="headline">CareerOS Control Plane</h1>
-        <p id="subline">Deterministic execution with specialized AI intelligence. Nothing sends without approval.</p>
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-view" style="display:flex;flex-direction:column;gap:18px">
+      <div class="top-row">
+        <div>
+          <h1 id="ovHeadline">Today's Priorities</h1>
+          <p>Pune-first · India relocation OK · International remote · Nothing sends without approval.</p>
+        </div>
+        <div class="actions">
+          <button id="prepareBtn">Prepare outreach</button>
+          <button id="followupBtn">6-day follow-ups</button>
+          <button class="primary" id="sendBtn">Test send (0)</button>
+        </div>
       </div>
-      <div class="actions">
-        <button id="prepareBtn">Prepare outreach</button>
-        <button class="primary" id="sendBtn">Test send (0)</button>
+
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-head"><span>Ranked Matches</span><span class="kpi-delta">Pune-first</span></div><div class="kpi-val" id="kpiOpps">0</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Needs Approval</span><span class="kpi-delta warn">Human gate</span></div><div class="kpi-val" id="kpiPending">0</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Verified Contacts</span><span class="kpi-delta">MX & Blocklist</span></div><div class="kpi-val" id="kpiContacts">0</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Audit Coverage</span><span class="kpi-delta">0 Dupes</span></div><div class="kpi-val" id="kpiAudit">100%</div></div>
+      </section>
+
+      <section class="bento">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="panel-head"><h2>AI Activity & Guardrails</h2><span class="panel-sub">Three.js Live Core</span></div>
+            <div class="orb-wrap" id="orbBox">
+              <div class="orb-overlay">
+                <div class="orb-caption"><strong id="orbTitle">Deterministic Guardrails Active</strong><span>Drag to rotate · Fact-Checker & State Machine online</span></div>
+                <span class="tag-chip ok" id="modeBadge">Dry-Run Safe</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Top Ranked Opportunities</h2><span class="panel-sub">30% Tech · 25% Comp · 15% Location</span></div>
+            <div class="list" id="ovJobsList"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="panel-head"><h2>Pending Approvals & Outreach</h2><span class="panel-sub">15/day hard cap</span></div>
+            <div class="list" id="ovMailList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Recent Agent & Audit Events</h2><span class="panel-sub">Append-only</span></div>
+            <div class="list" id="ovAuditList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- OPPORTUNITIES TAB -->
+    <div id="tab-opportunities" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Opportunities</h1><p>Discover, verify, and rank jobs by Pune preference, compensation, and relocation impact.</p></div></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Add & Rank Opportunity</h2><span class="panel-sub">Runs Pune-first + Relocation Intelligence</span></div>
+        <div class="form-grid">
+          <input id="oppTitle" placeholder="Role title (e.g. Founding AI Engineer)">
+          <input id="oppCompany" placeholder="Company">
+          <input id="oppLocation" placeholder="Location (e.g. Pune, Maharashtra or Remote - India)">
+          <input id="oppComp" type="number" placeholder="Compensation (LPA, e.g. 65)">
+        </div>
+        <textarea id="oppDesc" rows="2" placeholder="Paste job description (sanitized against prompt injection)..."></textarea>
+        <div><button class="primary" id="addOppBtn">Ingest & Rank Job</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>All Ranked Opportunities</h2></div>
+        <div class="list" id="allJobsList"></div>
       </div>
     </div>
 
-    <section class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-head"><span>Ranked Matches</span><span class="kpi-delta">Pune-first</span></div>
-        <div class="kpi-val" id="kpiOpps">0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-head"><span>Pending Approvals</span><span class="kpi-delta warn">Human gate</span></div>
-        <div class="kpi-val" id="kpiPending">0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-head"><span>Duplicate Actions</span><span class="kpi-delta">Idempotent</span></div>
-        <div class="kpi-val" id="kpiDupes">0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-head"><span>Audit Coverage</span><span class="kpi-delta">Verified</span></div>
-        <div class="kpi-val" id="kpiAudit">100%</div>
-      </div>
-    </section>
+    <!-- APPLICATIONS TAB -->
+    <div id="tab-applications" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Applications</h1><p>Explicit state machine: DISCOVERED → VERIFIED → RANKED → PREPARED → APPROVED → SUBMITTED.</p></div></div>
+      <div class="panel"><div class="list" id="appsList"></div></div>
+    </div>
 
-    <section class="bento">
-      <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="panel">
-          <div class="panel-head">
-            <h2>AI Activity & Match Engine</h2>
-            <span class="panel-sub" id="orbStatus">Live Hybrid Intelligence</span>
-          </div>
-          <div class="orb-wrap" id="orbBox">
-            <div class="orb-overlay">
-              <div class="orb-caption">
-                <strong id="orbTitle">Deterministic Guardrails Active</strong>
-                <span>Drag to rotate · Fact-Checker & State Machine online</span>
-              </div>
-              <span class="tag-chip ok" id="modeBadge">Dry-Run Safe</span>
-            </div>
-          </div>
+    <!-- NETWORK TAB -->
+    <div id="tab-network" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Network</h1><p>Recruiters & founders verified against syntax, DNS MX records, and your permanent bounce blocklist.</p></div></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Add Verified Contact</h2></div>
+        <div class="form-grid">
+          <input id="cName" placeholder="Name">
+          <input id="cEmail" placeholder="Email">
+          <input id="cCompany" placeholder="Company">
+          <select id="cType"><option value="recruiter">Recruiter</option><option value="founder">Founder</option></select>
         </div>
+        <div><button class="primary" id="addContactBtn">Verify & Add Contact</button></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>CRM Contacts</h2></div><div class="list" id="contactsList"></div></div>
+    </div>
 
+    <!-- OUTREACH TAB -->
+    <div id="tab-outreach" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row">
+        <div><h1>Outreach</h1><p>Email drafts, 6-day follow-ups, and manual-send X (Twitter) outreach.</p></div>
+        <div class="actions"><button id="prepareBtn2">Prepare outreach</button><button id="followupBtn2">6-day follow-ups</button><button class="primary" id="sendBtn2">Test send</button></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-head"><h2>Email Queue</h2></div><div class="list" id="allMailList"></div></div>
         <div class="panel">
-          <div class="panel-head">
-            <h2>Best Job Matches</h2>
-            <span class="panel-sub">30% Tech · 25% Comp · 15% Location (Pune 100)</span>
-          </div>
-          <div class="list" id="jobsList"></div>
+          <div class="panel-head"><h2>X (Twitter) Manual Drafter</h2><span class="panel-sub">Never auto-sends</span></div>
+          <input id="xName" placeholder="Founder / Recruiter name">
+          <input id="xCompany" placeholder="Company">
+          <input id="xTopic" placeholder="Hiring post or role">
+          <button class="primary" id="xDraftBtn">Generate X Draft</button>
+          <pre id="xOutput" style="white-space:pre-wrap;color:var(--mint);font-size:12.5px;min-height:48px"></pre>
         </div>
       </div>
+    </div>
 
-      <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Outreach Pipeline</h2>
-            <span class="panel-sub">Cap: 15/day · Fact-checked</span>
-          </div>
-          <div class="list" id="mailList"></div>
+    <!-- INTERVIEW PREP TAB -->
+    <div id="tab-interviews" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Interview Prep</h1><p>Company briefs, technical questions grounded in Gigze & Wells Fargo, and daily drills.</p></div></div>
+      <div class="panel">
+        <div class="form-grid">
+          <input id="ipCompany" placeholder="Company (e.g. PuneAI Labs)">
+          <input id="ipRole" placeholder="Role (e.g. Founding AI Engineer)">
         </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Recent Audit Events</h2>
-            <span class="panel-sub">Append-only log</span>
-          </div>
-          <div class="list" id="auditList"></div>
-        </div>
+        <textarea id="ipDesc" rows="2" placeholder="Role focus / tech stack (e.g. LangGraph, RAG, FastAPI, AWS)..."></textarea>
+        <div><button class="primary" id="ipBtn">Generate Prep Packet</button></div>
+        <div id="ipResult" style="color:var(--text);font-size:13px;line-height:1.6"></div>
       </div>
-    </section>
+    </div>
+
+    <!-- AGENTS & LOGS TAB -->
+    <div id="tab-agents" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Agents, Failures & Costs</h1><p>Monthly AI spend cap, heartbeat status, and append-only audit trail.</p></div></div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-head"><span>Monthly AI Spend</span></div><div class="kpi-val" id="bSpent">$0.00</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Monthly Budget Cap</span></div><div class="kpi-val" id="bLimit">$15.00</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Total Audit Events</span></div><div class="kpi-val" id="bTotalAudit">0</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Duplicate Actions</span></div><div class="kpi-val" id="bDupes">0</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Full Audit Trail</h2></div><div class="list" id="allAuditList"></div></div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Analytics & CareerOS Quality Score</h1><p>Reliability metrics are tracked separately and never collapsed into one misleading number.</p></div></div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-head"><span>Approval Enforcement</span></div><div class="kpi-val" id="anApproval">100%</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Duplicate Actions</span></div><div class="kpi-val" id="anDupes">0</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Audit Coverage</span></div><div class="kpi-val" id="anAudit">100%</div></div>
+        <div class="kpi"><div class="kpi-head"><span>Emails Accepted (Dry-Run)</span></div><div class="kpi-val" id="anEmails">0</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="top-row"><div><h1>Settings & Emergency Controls</h1><p>Global kill switch, safety mode, and integration status.</p></div></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Emergency Kill Switch</h2><span class="panel-sub">Immediately halts all external email & application execution</span></div>
+        <p style="color:var(--muted)" id="settingsStatusText"></p>
+        <div><button class="danger" id="stopBtn">Toggle Emergency Stop / Resume</button></div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -333,11 +380,14 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
 
 <script>
 const state = {
+  tab: 'overview',
   halted: false,
   dryRun: true,
-  duplicates: 0,
-  auditPct: '100%',
+  metrics: { approval_enforcement_pct: 100, duplicate_actions_count: 0, external_action_audit_coverage_pct: 100 },
+  budget: { monthly_spend_usd: 0, monthly_limit_usd: 15 },
+  digest: null,
   jobs: [],
+  contacts: [],
   mail: [],
   audit: [],
   approvalsByDraftId: {},
@@ -355,40 +405,39 @@ function mapEmailStatus(em){
   if(s === 'APPROVED' || s === 'QUEUED' || s === 'SENDING') return ['Approved', 2, 'ok'];
   if(s === 'ACCEPTED') return [(em.provider_message_id || '').startsWith('dryrun-') ? 'Dry-run sent' : 'Sent', 3, 'ok'];
   if(s === 'DELIVERED') return ['Delivered', 3, 'ok'];
-  return ['Blocked / Failed', 1, ''];
+  return ['Blocked / Failed', 1, 'bad'];
 }
 
 const api = {
   async load(){
-    const [sRes, mRes, oRes, eRes, aRes, auRes] = await Promise.all([
+    const [sRes, mRes, oRes, cRes, eRes, aRes, auRes, bRes, dRes] = await Promise.all([
       fetch('/api/v1/system/status'),
       fetch('/api/v1/system/quality-metrics'),
       fetch('/api/v1/opportunities'),
+      fetch('/api/v1/contacts'),
       fetch('/api/v1/emails'),
       fetch('/api/v1/approvals?status_filter=PENDING'),
-      fetch('/api/v1/audit?limit=8')
+      fetch('/api/v1/audit?limit=25'),
+      fetch('/api/v1/system/budget'),
+      fetch('/api/v1/reports/daily-digest')
     ]);
     if(!sRes.ok) throw new Error('API ' + sRes.status);
     const sys = await sRes.json();
-    const metrics = await mRes.json();
-    const opps = await oRes.json();
-    const emails = await eRes.json();
-    const approvals = await aRes.json();
-    const audit = await auRes.json();
-
     state.halted = Boolean(sys.kill_switch);
-    state.duplicates = metrics.duplicate_actions_count ?? 0;
-    state.auditPct = `${metrics.external_action_audit_coverage_pct ?? 100}%`;
-    state.jobs = opps;
-    state.audit = audit;
+    state.metrics = await mRes.json();
+    state.jobs = await oRes.json();
+    state.contacts = await cRes.json();
+    state.mail = await eRes.json();
+    const approvals = await aRes.json();
     state.approvalsByDraftId = {};
     approvals.forEach(a => { if(a.entity_type === 'email_draft') state.approvalsByDraftId[a.entity_id] = a.id; });
-    state.mail = emails;
+    state.audit = await auRes.json();
+    state.budget = await bRes.json();
+    state.digest = await dRes.json();
   },
-  async stop(halted){
-    await fetch(halted ? '/api/v1/system/stop' : '/api/v1/system/resume', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({reason:'Dashboard control'})
+  async toggleStop(){
+    await fetch(state.halted ? '/api/v1/system/resume' : '/api/v1/system/stop', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({reason:'Settings toggle'})
     });
     await this.load();
   },
@@ -397,7 +446,7 @@ const api = {
     if(!aid) throw new Error('No pending approval found');
     const r = await fetch(`/api/v1/approvals/${aid}/decide`, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({decision:'APPROVED', reviewer:'pratham', reason:'Approved in dashboard'})
+      body: JSON.stringify({decision:'APPROVED', reviewer:'pratham', reason:'Approved in command centre'})
     });
     if(!r.ok) throw new Error('Approval failed');
     await this.load();
@@ -410,75 +459,109 @@ const api = {
     return d.sent;
   },
   async prepare(){
-    const r = await fetch('/api/v1/emails/prepare', {method:'POST'});
-    const d = await r.json();
+    const d = await (await fetch('/api/v1/emails/prepare', {method:'POST'})).json();
     await this.load();
     return `Prepared ${d.created} draft(s) (${d.passed_check} passed fact-check).`;
+  },
+  async followups(){
+    const d = await (await fetch('/api/v1/emails/follow-ups', {method:'POST'})).json();
+    await this.load();
+    return `Created ${d.followups_created} 6-day follow-up draft(s).`;
   }
 };
+
+function renderJobRows(jobs){
+  return jobs.length ? jobs.map(j => `
+    <button class="item-row" data-job="${j.id}">
+      <span class="score-pill">${Math.round(j.fit_score)}</span>
+      <span><div class="item-title">${esc(j.title)}</div><div class="item-sub">${esc(j.company)} · ${esc(j.location || j.location_tier)} · ₹${j.compensation_lpa} LPA</div></span>
+      <span class="tag-chip ok">${esc(j.status)}</span>
+    </button>
+    ${openJob === j.id ? `<div class="detail-box">Fit score: <b>${j.fit_score}</b>/100 · Tier: <b>${esc(j.location_tier)}</b></div>` : ''}
+  `).join('') : '<div style="color:var(--muted);padding:12px 0">No opportunities found.</div>';
+}
+
+function renderMailRows(mail){
+  return mail.length ? mail.map(m => {
+    const [label, step, cls] = mapEmailStatus(m);
+    return `
+      <button class="item-row" data-mail="${m.id}">
+        <span class="score-pill">#${m.id}</span>
+        <span><div class="item-title">${esc(m.subject)}</div><div class="steps-bar">${[1,2,3].map(i=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div></span>
+        <span class="tag-chip ${cls}">${label}</span>
+      </button>
+      ${openMail === m.id ? `<div class="detail-box"><pre>${esc(m.body)}</pre>${m.status === 'DRAFT' ? `<button class="primary" data-approve="${m.id}">Approve Draft</button>` : ''}</div>` : ''}
+    `;
+  }).join('') : '<div style="color:var(--muted);padding:12px 0">No email drafts yet.</div>';
+}
 
 function render(){
   const q = state.filter.toLowerCase();
   const jobs = state.jobs.filter(j => !q || `${j.title} ${j.company} ${j.location}`.toLowerCase().includes(q));
   const mail = state.mail.filter(m => !q || `${m.subject} ${m.status}`.toLowerCase().includes(q));
+  const contacts = state.contacts.filter(c => !q || `${c.name} ${c.email} ${c.company}`.toLowerCase().includes(q));
 
   const readyCount = state.mail.filter(m => m.status === 'APPROVED').length;
   const draftCount = state.mail.filter(m => m.status === 'DRAFT').length;
 
   document.body.classList.toggle('halted', state.halted);
   $('#stateText').textContent = state.halted ? 'System Halted (Kill Switch)' : 'Test Mode · No External Sends';
-  $('#stopBtn span').textContent = state.halted ? 'Hold to resume' : 'Hold to stop all';
   $('#orbTitle').textContent = state.halted ? 'All External Actions Paused' : 'Deterministic Guardrails Active';
   $('#modeBadge').textContent = state.halted ? 'Halted' : 'Dry-Run Safe';
 
+  $('#bOpps').textContent = state.jobs.length;
+  $('#bApps').textContent = state.jobs.length;
+  $('#bContacts').textContent = state.contacts.length;
+  $('#bOutreach').textContent = draftCount;
+  $('#bAudit').textContent = state.audit.length;
+
   $('#kpiOpps').textContent = state.jobs.length;
   $('#kpiPending').textContent = draftCount;
-  $('#kpiDupes').textContent = state.duplicates;
-  $('#kpiAudit').textContent = state.auditPct;
+  $('#kpiContacts').textContent = state.contacts.length;
+  $('#kpiAudit').textContent = `${state.metrics.external_action_audit_coverage_pct ?? 100}%`;
 
-  $('#navOpps').textContent = state.jobs.length;
-  $('#navPending').textContent = draftCount;
-  $('#navAudit').textContent = state.audit.length;
+  [$('#sendBtn'), $('#sendBtn2')].forEach(b => { b.textContent = `Test send (${readyCount})`; b.disabled = !readyCount || state.halted; });
+  [$('#prepareBtn'), $('#prepareBtn2'), $('#followupBtn'), $('#followupBtn2')].forEach(b => { b.disabled = state.halted; });
 
-  const sendBtn = $('#sendBtn');
-  sendBtn.textContent = state.dryRun ? `Test send (${readyCount})` : `Send approved (${readyCount})`;
-  sendBtn.disabled = !readyCount || state.halted;
-  $('#prepareBtn').disabled = state.halted;
+  $('#ovJobsList').innerHTML = renderJobRows(jobs.slice(0, 5));
+  $('#allJobsList').innerHTML = renderJobRows(jobs);
+  $('#appsList').innerHTML = renderJobRows(jobs);
+  $('#ovMailList').innerHTML = renderMailRows(mail.slice(0, 5));
+  $('#allMailList').innerHTML = renderMailRows(mail);
 
-  $('#jobsList').innerHTML = jobs.length ? jobs.map(j => `
-    <button class="item-row" data-job="${j.id}">
-      <span class="score-pill">${Math.round(j.fit_score)}</span>
-      <span>
-        <div class="item-title">${esc(j.title)}</div>
-        <div class="item-sub">${esc(j.company)} · ${esc(j.location || j.location_tier)} · ₹${j.compensation_lpa} LPA</div>
-      </span>
-      <span class="tag-chip ok">${esc(j.status)}</span>
-    </button>
-    ${openJob === j.id ? `<div class="detail-box">Fit score: <b>${j.fit_score}</b>/100 · Tier: <b>${esc(j.location_tier)}</b></div>` : ''}
-  `).join('') : '<div style="color:var(--muted);padding:12px 0">No matching opportunities.</div>';
-
-  $('#mailList').innerHTML = mail.length ? mail.map(m => {
-    const [label, step, cls] = mapEmailStatus(m);
-    return `
-      <button class="item-row" data-mail="${m.id}">
-        <span class="score-pill">#${m.id}</span>
-        <span>
-          <div class="item-title">${esc(m.subject)}</div>
-          <div class="steps-bar">${[1,2,3].map(i=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div>
-        </span>
-        <span class="tag-chip ${cls}">${label}</span>
-      </button>
-      ${openMail === m.id ? `<div class="detail-box"><pre>${esc(m.body)}</pre>${m.status === 'DRAFT' ? `<button class="primary" data-approve="${m.id}">Approve Draft</button>` : ''}</div>` : ''}
-    `;
-  }).join('') : '<div style="color:var(--muted);padding:12px 0">No email drafts yet.</div>';
-
-  $('#auditList').innerHTML = state.audit.map(ev => `
-    <div class="audit-row">
-      <span><strong>${esc(ev.event_type)}</strong> · ${esc(ev.actor)}</span>
-      <span>${esc(ev.entity_type)} ${esc(ev.entity_id)}</span>
+  $('#contactsList').innerHTML = contacts.length ? contacts.map(c => `
+    <div class="item-row" style="grid-template-columns:1fr auto">
+      <span><div class="item-title">${esc(c.name)} &lt;${esc(c.email)}&gt;</div><div class="item-sub">${esc(c.company)} · ${esc(c.contact_type)}</div></span>
+      <span class="tag-chip ok">${esc(c.status)}</span>
     </div>
-  `).join('');
+  `).join('') : '<div style="color:var(--muted);padding:12px 0">No contacts yet.</div>';
+
+  const auditHtml = state.audit.map(ev => `<div class="audit-row"><span><strong>${esc(ev.event_type)}</strong> · ${esc(ev.actor)}</span><span>${esc(ev.entity_type)} ${esc(ev.entity_id)}</span></div>`).join('');
+  $('#ovAuditList').innerHTML = auditHtml.split('</div>').slice(0, 6).join('</div>');
+  $('#allAuditList').innerHTML = auditHtml;
+
+  $('#bSpent').textContent = `$${(state.budget.monthly_spend_usd || 0).toFixed(2)}`;
+  $('#bLimit').textContent = `$${(state.budget.monthly_limit_usd || 15).toFixed(2)}`;
+  $('#bTotalAudit').textContent = state.audit.length;
+  $('#bDupes').textContent = state.metrics.duplicate_actions_count ?? 0;
+
+  $('#anApproval').textContent = `${state.metrics.approval_enforcement_pct ?? 100}%`;
+  $('#anDupes').textContent = state.metrics.duplicate_actions_count ?? 0;
+  $('#anAudit').textContent = `${state.metrics.external_action_audit_coverage_pct ?? 100}%`;
+  $('#anEmails').textContent = state.digest?.emails?.accepted ?? 0;
+
+  $('#settingsStatusText').textContent = state.halted ? 'Kill switch is ACTIVE. All external sends and submissions are blocked.' : 'System is running in safe Dry-Run mode.';
 }
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+    $(`#tab-${tab}`).classList.remove('hidden');
+  });
+});
 
 $('#searchInput').addEventListener('input', e => { state.filter = e.target.value; render(); });
 
@@ -489,15 +572,51 @@ document.addEventListener('click', async e => {
   if(m){ openMail = openMail === +m.dataset.mail ? null : +m.dataset.mail; render(); return; }
 });
 
-$('#sendBtn').onclick = async () => { try{ const n = await api.sendApproved(); render(); toast(`Test send complete (${n} sent)`); }catch(err){ toast(err.message); } };
-$('#prepareBtn').onclick = async () => { try{ toast(await api.prepare()); render(); }catch(err){ toast(err.message); } };
+[$('#sendBtn'), $('#sendBtn2')].forEach(b => b.onclick = async () => { try{ const n = await api.sendApproved(); render(); toast(`Test send complete (${n} sent)`); }catch(err){ toast(err.message); } });
+[$('#prepareBtn'), $('#prepareBtn2')].forEach(b => b.onclick = async () => { try{ toast(await api.prepare()); render(); }catch(err){ toast(err.message); } });
+[$('#followupBtn'), $('#followupBtn2')].forEach(b => b.onclick = async () => { try{ toast(await api.followups()); render(); }catch(err){ toast(err.message); } });
 
-const stopBtn = $('#stopBtn'); let hold;
-async function setHalt(v){ await api.stop(v); render(); toast(v ? 'All sending stopped' : 'System resumed'); }
-function down(){ if(!state.halted){ setHalt(true); return; } stopBtn.classList.add('holding'); hold = setTimeout(()=>{ stopBtn.classList.remove('holding'); setHalt(false); }, 900); }
-function up(){ clearTimeout(hold); stopBtn.classList.remove('holding'); }
-stopBtn.addEventListener('pointerdown', e => { if(e.button === 0) down(); });
-['pointerup','pointerleave','pointercancel'].forEach(n => stopBtn.addEventListener(n, up));
+$('#addContactBtn').onclick = async () => {
+  const r = await fetch('/api/v1/contacts', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ name: $('#cName').value, email: $('#cEmail').value, company: $('#cCompany').value, contact_type: $('#cType').value })
+  });
+  const d = await r.json();
+  if(!r.ok){ toast(d.detail || 'Invalid contact'); return; }
+  await api.load(); render(); toast('Contact verified & added');
+};
+
+$('#addOppBtn').onclick = async () => {
+  const r = await fetch('/api/v1/opportunities/ingest', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify([{
+      source:'manual', external_id:'man-' + Date.now(),
+      title: $('#oppTitle').value, company: $('#oppCompany').value,
+      location: $('#oppLocation').value, compensation_lpa: Number($('#oppComp').value || 0),
+      description: $('#oppDesc').value
+    }])
+  });
+  if(!r.ok){ toast('Failed to add opportunity'); return; }
+  await api.load(); render(); toast('Opportunity ranked & added');
+};
+
+$('#xDraftBtn').onclick = async () => {
+  const d = await (await fetch('/api/v1/x/draft', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ recipient_name: $('#xName').value, company: $('#xCompany').value, topic: $('#xTopic').value, is_public_reply: true })
+  })).json();
+  $('#xOutput').textContent = d.draft;
+};
+
+$('#ipBtn').onclick = async () => {
+  const d = await (await fetch('/api/v1/interviews/prep', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ company: $('#ipCompany').value, role: $('#ipRole').value, description: $('#ipDesc').value })
+  })).json();
+  $('#ipResult').innerHTML = `<p style="margin-bottom:8px"><strong>Brief:</strong> ${esc(d.company_brief)}</p><strong>Technical Questions:</strong><ul style="padding-left:18px;margin-top:4px">${d.technical_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
+};
+
+$('#stopBtn').onclick = async () => { await api.toggleStop(); render(); toast(state.halted ? 'Kill switch ACTIVATED' : 'System RESUMED'); };
 
 api.load().then(render).catch(err => { $('#stateText').textContent = 'Offline: ' + err.message; render(); });
 </script>
@@ -512,40 +631,24 @@ api.load().then(render).catch(err => { $('#stateText').textContent = 'Offline: '
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   box.prepend(renderer.domElement);
 
-  const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   cam.position.z = 4.2;
-
   const group = new THREE.Group();
   scene.add(group);
 
-  // Subtle glowing wireframe/shell + inner luminous ribbons (matching reference orb)
-  const outerGeo = new THREE.IcosahedronGeometry(1.32, 4);
-  const outerMat = new THREE.MeshBasicMaterial({
-    color: 0x7c5cff,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.14
-  });
-  const outerSphere = new THREE.Mesh(outerGeo, outerMat);
-  group.add(outerSphere);
-
-  const innerGeo = new THREE.TorusKnotGeometry(0.76, 0.22, 160, 28, 2, 3);
-  const innerMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: 0x4c1d95,
-    emissiveIntensity: 0.85,
-    roughness: 0.2,
-    metalness: 0.8,
-    transparent: true,
-    opacity: 0.82
-  });
-  const innerRibbon = new THREE.Mesh(innerGeo, innerMat);
+  group.add(new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.32, 4),
+    new THREE.MeshBasicMaterial({color:0x7c5cff, wireframe:true, transparent:true, opacity:0.14})
+  ));
+  const innerRibbon = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.76, 0.22, 160, 28, 2, 3),
+    new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x4c1d95, emissiveIntensity:0.85, roughness:0.2, metalness:0.8, transparent:true, opacity:0.82})
+  );
   group.add(innerRibbon);
-
-  const rimGeo = new THREE.RingGeometry(1.34, 1.38, 96);
-  const rimMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
-  const rim = new THREE.Mesh(rimGeo, rimMat);
+  const rim = new THREE.Mesh(
+    new THREE.RingGeometry(1.34, 1.38, 96),
+    new THREE.MeshBasicMaterial({color:0xa78bfa, side:THREE.DoubleSide, transparent:true, opacity:0.35})
+  );
   group.add(rim);
 
   scene.add(new THREE.AmbientLight(0x8b5cf6, 0.8));
@@ -557,32 +660,18 @@ api.load().then(render).catch(err => { $('#stateText').textContent = 'Offline: '
   c.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY}; c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => {
     if(!drag) return;
-    velY = (e.clientX - drag.x) * 0.008;
-    velX = (e.clientY - drag.y) * 0.008;
-    group.rotation.y += velY;
-    group.rotation.x += velX;
+    velY = (e.clientX - drag.x) * 0.008; velX = (e.clientY - drag.y) * 0.008;
+    group.rotation.y += velY; group.rotation.x += velX;
     drag = {x: e.clientX, y: e.clientY};
   };
   c.onpointerup = c.onpointercancel = () => drag = null;
 
-  function resize(){
-    const w = box.clientWidth, h = box.clientHeight;
-    if(!w || !h) return;
-    renderer.setSize(w, h, false);
-    cam.aspect = w / h;
-    cam.updateProjectionMatrix();
-  }
-  new ResizeObserver(resize).observe(box);
-  resize();
+  function resize(){ const w = box.clientWidth, h = box.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(box); resize();
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (function loop(){
-    if(!drag){
-      group.rotation.y += velY + (still ? 0 : 0.0035);
-      group.rotation.x += velX;
-      velX *= 0.92;
-      velY *= 0.92;
-    }
+    if(!drag){ group.rotation.y += velY + (still ? 0 : 0.0035); group.rotation.x += velX; velX *= 0.92; velY *= 0.92; }
     innerRibbon.rotation.z += still ? 0 : 0.0025;
     rim.lookAt(cam.position);
     renderer.render(scene, cam);
