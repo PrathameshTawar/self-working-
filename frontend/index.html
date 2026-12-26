@@ -3,79 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CareerOS</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/600.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-sans@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-sans@5/600.css">
+<title>CareerOS — AI Job Hunt Control Plane</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/700.css">
 <style>
-:root{--bg:#17131f;--panel:#201b2c;--line:#342d45;--text:#f1edf8;--muted:#a79fbb;--gold:#f0b565;--mint:#83d3b5;--coral:#ff6f61}
+:root{
+  --bg:#090a0f;
+  --sidebar:#0c0e14;
+  --card:#11131c;
+  --card-hover:#161925;
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.14);
+  --text:#f4f5f8;
+  --muted:#8a90a2;
+  --violet:#7c5cff;
+  --blue:#38bdf8;
+  --mint:#34d399;
+  --amber:#fbbf24;
+  --coral:#fb7185;
+}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;letter-spacing:-.015em}
-button{font:600 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
-button:hover:not(:disabled){border-color:var(--muted)}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.5 "Inter",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  display:flex;
+}
+h1,h2,h3,.brand-title{font-family:"Plus Jakarta Sans","Inter",sans-serif;letter-spacing:-0.02em}
+button{
+  font:500 13px "Inter",sans-serif;
+  color:var(--text);
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px 14px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+button:hover:not(:disabled){background:rgba(255,255,255,0.07);border-color:var(--border-strong)}
 button:disabled{opacity:.4;cursor:not-allowed}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.primary{background:var(--gold);border-color:var(--gold);color:#241705}
-header{display:flex;align-items:center;gap:16px;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{font-size:22px}
-.state{margin-left:auto;display:flex;align-items:center;gap:9px;color:var(--muted)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--mint)}
-.halted .dot{background:var(--coral)}
-#stop{color:var(--coral);border-color:#7a3c3f;position:relative;overflow:hidden;min-width:170px;touch-action:none;user-select:none}
-#stop i{position:absolute;inset:0;background:var(--coral);opacity:.25;transform:scaleX(0);transform-origin:left}
-#stop.holding i{transform:scaleX(1);transition:transform .9s linear}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:460px;border-bottom:1px solid var(--line)}
-.brief{padding:clamp(24px,4vw,56px) clamp(16px,4vw,48px);align-self:center}
-h1{font-size:clamp(30px,3.6vw,48px);line-height:1.08;margin-bottom:16px}
-.brief p{color:var(--muted);max-width:44ch}
-.brief .acts{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
-.map{position:relative;min-height:380px;background:radial-gradient(closest-side,#2a2140,transparent)}
-.map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.tag{position:absolute;transform:translate(-50%,-135%);white-space:nowrap;padding:5px 10px;border-radius:8px;background:#120f19d9;border:1px solid var(--line);font-size:13px}
-.tag[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-.legend{position:absolute;left:16px;bottom:12px;color:var(--muted);font-size:13px;pointer-events:none}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:40px clamp(16px,4vw,48px)}
-h2{font-size:21px;margin-bottom:14px}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 8px;font-weight:400}
-.row[aria-expanded=true]{background:var(--panel)}
-.row b{display:block;font-weight:600}
-.row small{color:var(--muted);font-size:13px}
-.score{font:600 24px "Bricolage Grotesque",sans-serif;color:var(--gold)}
-.detail{background:var(--panel);padding:4px 16px 18px 66px;color:var(--muted)}
-.detail pre{white-space:pre-wrap;font:inherit;color:var(--text);margin:8px 0 14px;max-width:60ch}
-.detail .warn{color:var(--gold);margin-bottom:8px}
-.steps{display:flex;gap:4px;margin-top:8px;max-width:220px}
-.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
-.steps span.on{background:var(--mint)}
-.chip{font-size:13px;color:var(--mint);white-space:nowrap}
-footer{padding:20px clamp(16px,4vw,48px) 32px;border-top:1px solid var(--line);color:var(--muted);display:flex;gap:8px 32px;flex-wrap:wrap;font-size:13px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+button.primary{
+  background:linear-gradient(135deg,#7c5cff,#5b3df5);
+  border-color:rgba(124,92,255,0.6);
+  color:#fff;
+  font-weight:600;
+}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+
+/* Sidebar */
+aside{
+  width:236px;
+  flex-shrink:0;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:20px 14px;
+  gap:24px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.brand-logo{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,#7c5cff,#38bdf8);
+  display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;
+}
+.brand-title{font-size:16px;font-weight:700}
+.nav-group{display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 6px}
+.nav-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;border-radius:8px;color:var(--muted);
+  border:1px solid transparent;background:transparent;width:100%;text-align:left;
+}
+.nav-item.active{
+  background:rgba(124,92,255,0.14);
+  border-color:rgba(124,92,255,0.28);
+  color:#fff;
+}
+.nav-badge{font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,0.07);color:var(--text)}
+.user-card{
+  margin-top:auto;
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.02);
+}
+.avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#38bdf8,#7c5cff);
+  display:grid;place-items:center;font-weight:600;font-size:12px;
+}
+
+/* Main Shell */
+.shell{flex:1;min-width:0;display:flex;flex-direction:column}
+header{
+  height:64px;
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  display:flex;align-items:center;gap:16px;
+}
+.search-box{
+  flex:1;max-width:380px;
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:7px 12px;color:var(--text);font:13px "Inter",sans-serif;
+}
+.search-box:focus{outline:none;border-color:rgba(124,92,255,0.5)}
+.status-pill{
+  margin-left:auto;
+  display:flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);
+  font-size:12px;color:var(--muted);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
+#stopBtn{
+  color:var(--coral);border-color:rgba(251,113,133,0.35);
+  position:relative;overflow:hidden;min-width:148px;user-select:none;
+}
+#stopBtn i{position:absolute;inset:0;background:rgba(251,113,133,0.22);transform:scaleX(0);transform-origin:left}
+#stopBtn.holding i{transform:scaleX(1);transition:transform .9s linear}
+
+/* Content */
+.content{padding:24px 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:1440px;width:100%}
+.top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top-row h1{font-size:24px;font-weight:700}
+.top-row p{color:var(--muted);font-size:13px;margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* KPI Grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.kpi-val{font:700 26px "Plus Jakarta Sans",sans-serif;letter-spacing:-0.02em}
+.kpi-delta{font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(52,211,153,0.12);color:var(--mint)}
+.kpi-delta.warn{background:rgba(251,191,36,0.12);color:var(--amber)}
+
+/* Bento Main Grid */
+.bento{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
+.panel{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center}
+.panel-head h2{font-size:15px;font-weight:600}
+.panel-sub{font-size:12px;color:var(--muted)}
+
+/* Three.js AI Orb Card */
+.orb-wrap{
+  position:relative;height:250px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%, rgba(124,92,255,0.14), rgba(9,10,15,0.9) 70%);
+  border:1px solid var(--border);
+}
+.orb-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.orb-overlay{
+  position:absolute;left:16px;bottom:14px;right:16px;
+  display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;
+}
+.orb-caption{font-size:12px;color:var(--muted)}
+.orb-caption strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+
+/* Lists / Tables */
+.list{display:flex;flex-direction:column}
+.item-row{
+  display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;
+  padding:12px 10px;border-top:1px solid var(--border);width:100%;text-align:left;
+  background:transparent;border-left:0;border-right:0;border-bottom:0;border-radius:0;
+}
+.item-row:hover{background:var(--card-hover)}
+.score-pill{
+  font:700 14px "Plus Jakarta Sans",sans-serif;
+  text-align:center;padding:6px 0;border-radius:8px;
+  background:rgba(124,92,255,0.14);color:#c4b5fd;border:1px solid rgba(124,92,255,0.25);
+}
+.item-title{font-weight:600;font-size:13.5px;color:var(--text)}
+.item-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.tag-chip{
+  font-size:11px;padding:3px 9px;border-radius:99px;
+  border:1px solid var(--border);color:var(--muted);white-space:nowrap;
+}
+.tag-chip.ok{border-color:rgba(52,211,153,0.3);color:var(--mint);background:rgba(52,211,153,0.08)}
+.tag-chip.pending{border-color:rgba(251,191,36,0.3);color:var(--amber);background:rgba(251,191,36,0.08)}
+
+.detail-box{
+  background:rgba(255,255,255,0.02);border-top:1px solid var(--border);
+  padding:12px 14px 14px 74px;font-size:12.5px;color:var(--muted);
+}
+.detail-box pre{white-space:pre-wrap;font:inherit;color:var(--text);margin:6px 0 12px;line-height:1.55}
+.steps-bar{display:flex;gap:4px;margin-top:6px;max-width:160px}
+.steps-bar span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.1)}
+.steps-bar span.on{background:var(--mint)}
+
+.audit-row{
+  display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+  border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+}
+.audit-row strong{color:var(--text);font-weight:500}
+
+#toast{
+  position:fixed;right:24px;bottom:24px;background:#f4f5f8;color:#090a0f;
+  padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;
+}
 #toast.show{opacity:1}
-@media(max-width:860px){.hero,main{grid-template-columns:1fr}.state{margin-left:0;width:100%}}
+
+@media(max-width:1080px){
+  aside{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<header>
-  <span class="brand">CareerOS</span>
-  <span class="state" role="status"><span class="dot"></span><span id="stateText"></span></span>
-  <button id="stop"><i></i><span></span></button>
-</header>
-<section class="hero">
-  <div class="brief">
-    <h1 id="headline"></h1>
-    <p id="sub"></p>
-    <div class="acts"><button class="primary" id="send"></button><button id="prepare">Prepare outreach</button></div>
+<aside>
+  <div class="brand">
+    <div class="brand-logo">C</div>
+    <div>
+      <div class="brand-title">CareerOS</div>
+      <div style="font-size:11px;color:var(--muted)">v1.1 Hybrid Control</div>
+    </div>
   </div>
-  <div class="map" id="map"><div class="legend">Closer to the centre means a better match. Drag to turn.</div></div>
-</section>
-<main>
-  <section><h2>Best matches</h2><div id="jobs"></div></section>
-  <section><h2>Outreach</h2><div id="mail"></div></section>
-</main>
-<footer>
-  <span>Nothing sends without approval</span><span>Duplicate actions: <b id="dupes"></b></span><span>Actions in the audit log: <b id="audit"></b></span><span id="connStatus">Connected to live CareerOS backend</span>
-</footer>
+  <div class="nav-group">
+    <div class="nav-label">Workspace</div>
+    <button class="nav-item active" data-tab="overview"><span>Overview</span><span class="nav-badge" id="navOpps">0</span></button>
+    <button class="nav-item" data-tab="outreach"><span>Outreach Queue</span><span class="nav-badge" id="navPending">0</span></button>
+    <button class="nav-item" data-tab="audit"><span>Audit Trail</span><span class="nav-badge" id="navAudit">0</span></button>
+  </div>
+  <div class="user-card">
+    <div class="avatar">PT</div>
+    <div>
+      <div style="font-size:13px;font-weight:600">Prathamesh Tawar</div>
+      <div style="font-size:11px;color:var(--muted)">Pune · ₹60–70 LPA target</div>
+    </div>
+  </div>
+</aside>
+
+<div class="shell">
+  <header>
+    <input class="search-box" id="searchInput" type="search" placeholder="Filter roles, companies, or emails...">
+    <div class="status-pill" role="status"><span class="dot"></span><span id="stateText">Connecting...</span></div>
+    <button id="stopBtn"><i></i><span>Hold to stop</span></button>
+  </header>
+
+  <main class="content">
+    <div class="top-row">
+      <div>
+        <h1 id="headline">CareerOS Control Plane</h1>
+        <p id="subline">Deterministic execution with specialized AI intelligence. Nothing sends without approval.</p>
+      </div>
+      <div class="actions">
+        <button id="prepareBtn">Prepare outreach</button>
+        <button class="primary" id="sendBtn">Test send (0)</button>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-head"><span>Ranked Matches</span><span class="kpi-delta">Pune-first</span></div>
+        <div class="kpi-val" id="kpiOpps">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><span>Pending Approvals</span><span class="kpi-delta warn">Human gate</span></div>
+        <div class="kpi-val" id="kpiPending">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><span>Duplicate Actions</span><span class="kpi-delta">Idempotent</span></div>
+        <div class="kpi-val" id="kpiDupes">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><span>Audit Coverage</span><span class="kpi-delta">Verified</span></div>
+        <div class="kpi-val" id="kpiAudit">100%</div>
+      </div>
+    </section>
+
+    <section class="bento">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>AI Activity & Match Engine</h2>
+            <span class="panel-sub" id="orbStatus">Live Hybrid Intelligence</span>
+          </div>
+          <div class="orb-wrap" id="orbBox">
+            <div class="orb-overlay">
+              <div class="orb-caption">
+                <strong id="orbTitle">Deterministic Guardrails Active</strong>
+                <span>Drag to rotate · Fact-Checker & State Machine online</span>
+              </div>
+              <span class="tag-chip ok" id="modeBadge">Dry-Run Safe</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Best Job Matches</h2>
+            <span class="panel-sub">30% Tech · 25% Comp · 15% Location (Pune 100)</span>
+          </div>
+          <div class="list" id="jobsList"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Outreach Pipeline</h2>
+            <span class="panel-sub">Cap: 15/day · Fact-checked</span>
+          </div>
+          <div class="list" id="mailList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent Audit Events</h2>
+            <span class="panel-sub">Append-only log</span>
+          </div>
+          <div class="list" id="auditList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -83,209 +336,258 @@ const state = {
   halted: false,
   dryRun: true,
   duplicates: 0,
-  audit: '100%',
+  auditPct: '100%',
   jobs: [],
   mail: [],
-  approvalsByDraftId: {}
+  audit: [],
+  approvalsByDraftId: {},
+  filter: ''
 };
 
-function mapEmailStatus(em) {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let openJob = null, openMail = null, toastT;
+function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+
+function mapEmailStatus(em){
   const s = (em.status || '').toUpperCase();
-  if (s === 'DRAFT') return 'draft';
-  if (s === 'APPROVED' || s === 'QUEUED' || s === 'SENDING') return 'approved';
-  if (s === 'ACCEPTED') return (em.provider_message_id || '').startsWith('dryrun-') ? 'tested' : 'sent';
-  if (s === 'DELIVERED') return 'sent';
-  if (s === 'BOUNCED' || s === 'FAILED') return 'failed';
-  return 'draft';
+  if(s === 'DRAFT') return ['Needs approval', 1, 'pending'];
+  if(s === 'APPROVED' || s === 'QUEUED' || s === 'SENDING') return ['Approved', 2, 'ok'];
+  if(s === 'ACCEPTED') return [(em.provider_message_id || '').startsWith('dryrun-') ? 'Dry-run sent' : 'Sent', 3, 'ok'];
+  if(s === 'DELIVERED') return ['Delivered', 3, 'ok'];
+  return ['Blocked / Failed', 1, ''];
 }
 
 const api = {
-  async load() {
-    const [sRes, mRes, oRes, eRes, aRes] = await Promise.all([
+  async load(){
+    const [sRes, mRes, oRes, eRes, aRes, auRes] = await Promise.all([
       fetch('/api/v1/system/status'),
       fetch('/api/v1/system/quality-metrics'),
       fetch('/api/v1/opportunities'),
       fetch('/api/v1/emails'),
-      fetch('/api/v1/approvals?status_filter=PENDING')
+      fetch('/api/v1/approvals?status_filter=PENDING'),
+      fetch('/api/v1/audit?limit=8')
     ]);
-    if (!sRes.ok) throw new Error('Backend error ' + sRes.status);
+    if(!sRes.ok) throw new Error('API ' + sRes.status);
     const sys = await sRes.json();
     const metrics = await mRes.json();
     const opps = await oRes.json();
     const emails = await eRes.json();
     const approvals = await aRes.json();
+    const audit = await auRes.json();
 
     state.halted = Boolean(sys.kill_switch);
     state.duplicates = metrics.duplicate_actions_count ?? 0;
-    state.audit = `${metrics.external_action_audit_coverage_pct ?? 100}%`;
-
-    state.jobs = opps.map(o => ({
-      id: `j${o.id}`,
-      title: o.title,
-      co: o.company,
-      where: o.location || o.location_tier,
-      score: o.fit_score,
-      warn: o.title.toLowerCase().includes('senior') ? 'Senior title. Check the experience requirement before applying.' : ''
-    }));
-
+    state.auditPct = `${metrics.external_action_audit_coverage_pct ?? 100}%`;
+    state.jobs = opps;
+    state.audit = audit;
     state.approvalsByDraftId = {};
-    approvals.forEach(a => {
-      if (a.entity_type === 'email_draft') state.approvalsByDraftId[a.entity_id] = a.id;
-    });
-
-    state.mail = emails.map(em => ({
-      id: em.id,
-      co: em.subject.includes('—') ? em.subject.split('—').pop().trim() : `Contact #${em.contact_id}`,
-      title: em.subject,
-      status: mapEmailStatus(em),
-      body: em.body
-    }));
-
-    if (window.rebuildMapNodes) window.rebuildMapNodes();
+    approvals.forEach(a => { if(a.entity_type === 'email_draft') state.approvalsByDraftId[a.entity_id] = a.id; });
+    state.mail = emails;
   },
-  async stop(halted) {
-    const url = halted ? '/api/v1/system/stop' : '/api/v1/system/resume';
-    await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason: 'CareerOS UI toggle' })
+  async stop(halted){
+    await fetch(halted ? '/api/v1/system/stop' : '/api/v1/system/resume', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({reason:'Dashboard control'})
     });
     await this.load();
   },
-  async sendApproved() {
-    const r = await fetch('/api/v1/emails/send-approved', { method: 'POST' });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      throw new Error(err.detail || 'Send failed');
-    }
-    const data = await r.json();
-    await this.load();
-    return data.sent;
-  },
-  async approve(draftId) {
-    const approvalId = state.approvalsByDraftId[draftId];
-    if (!approvalId) throw new Error('No pending approval found for draft #' + draftId);
-    const r = await fetch(`/api/v1/approvals/${approvalId}/decide`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ decision: 'APPROVED', reviewer: 'pratham', reason: 'Approved via CareerOS UI' })
+  async approve(draftId){
+    const aid = state.approvalsByDraftId[draftId];
+    if(!aid) throw new Error('No pending approval found');
+    const r = await fetch(`/api/v1/approvals/${aid}/decide`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({decision:'APPROVED', reviewer:'pratham', reason:'Approved in dashboard'})
     });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      throw new Error(err.detail || 'Approval failed');
-    }
+    if(!r.ok) throw new Error('Approval failed');
     await this.load();
   },
-  async prepare() {
-    const r = await fetch('/api/v1/emails/prepare', { method: 'POST' });
-    const data = await r.json();
+  async sendApproved(){
+    const r = await fetch('/api/v1/emails/send-approved', {method:'POST'});
+    if(!r.ok) throw new Error('Send failed');
+    const d = await r.json();
     await this.load();
-    return `Prepared ${data.created} draft(s) (${data.passed_check} passed fact-check).`;
+    return d.sent;
+  },
+  async prepare(){
+    const r = await fetch('/api/v1/emails/prepare', {method:'POST'});
+    const d = await r.json();
+    await this.load();
+    return `Prepared ${d.created} draft(s) (${d.passed_check} passed fact-check).`;
   }
 };
 
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LABEL={
-  draft:['Needs approval',1],
-  approved:['Approved, not sent',2],
-  tested:['Test run only, not sent',2],
-  sent:['Sent',3],
-  failed:['Blocked / Failed',1]
-};
-let open=null, openMail=null, toastT;
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
-
 function render(){
-  const ready=state.mail.filter(m=>m.status==='approved').length, drafts=state.mail.filter(m=>m.status==='draft').length;
-  document.body.classList.toggle('halted',state.halted);
-  $('#stateText').textContent=state.halted?'All sending is stopped':state.dryRun?'Test mode: no email leaves':'Sending is on';
-  $('#stop span').textContent=state.halted?'Hold to resume':'Hold to stop all';
-  $('#headline').textContent=state.halted?'Everything is paused.':drafts?`${drafts} draft${drafts>1?'s':''} need your approval.`:ready?`${ready} email${ready>1?'s are':' is'} approved and waiting.`:'You are all caught up.';
-  $('#sub').textContent=state.jobs.length
-    ? `${state.jobs.length} roles are ranked. The strongest is ${state.jobs[0].title} at ${state.jobs[0].co}.`
-    : 'No opportunities ranked yet.';
-  const s=$('#send');s.textContent=state.dryRun?`Test send (${ready})`:`Send approved (${ready})`;s.disabled=!ready||state.halted;
-  $('#prepare').disabled=state.halted;
-  $('#dupes').textContent=state.duplicates;$('#audit').textContent=state.audit;
+  const q = state.filter.toLowerCase();
+  const jobs = state.jobs.filter(j => !q || `${j.title} ${j.company} ${j.location}`.toLowerCase().includes(q));
+  const mail = state.mail.filter(m => !q || `${m.subject} ${m.status}`.toLowerCase().includes(q));
 
-  $('#jobs').innerHTML=state.jobs.length?state.jobs.map(j=>`<button class="row" data-job="${j.id}" aria-expanded="${open===j.id}"><span class="score">${Math.round(j.score)}</span><span><b>${esc(j.title)}</b><small>${esc(j.co)}, ${esc(j.where)}</small></span><span></span></button>${open===j.id?`<div class="detail">${j.warn?`<p class="warn">${esc(j.warn)}</p>`:''}Match score ${j.score} out of 100.</div>`:''}`).join(''):'<p style="color:var(--muted)">No ranked opportunities yet.</p>';
-  $('#mail').innerHTML=state.mail.length?state.mail.map(m=>{const [l,n]=LABEL[m.status]||LABEL.draft;return `<button class="row" data-mail="${m.id}" aria-expanded="${openMail===m.id}"><span class="score">#${m.id}</span><span><b>${esc(m.co)}</b><small>${esc(m.title)}</small><span class="steps" aria-hidden="true">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</span></span><span class="chip">${l}</span></button>${openMail===m.id?`<div class="detail"><pre>${esc(m.body)}</pre>${m.status==='draft'?`<button class="primary" data-approve="${m.id}">Approve</button>`:''}</div>`:''}`}).join(''):'<p style="color:var(--muted)">No drafts yet. Choose Prepare outreach.</p>';
-  document.querySelectorAll('.tag').forEach(t=>t.setAttribute('aria-pressed',t.dataset.job===open));
+  const readyCount = state.mail.filter(m => m.status === 'APPROVED').length;
+  const draftCount = state.mail.filter(m => m.status === 'DRAFT').length;
+
+  document.body.classList.toggle('halted', state.halted);
+  $('#stateText').textContent = state.halted ? 'System Halted (Kill Switch)' : 'Test Mode · No External Sends';
+  $('#stopBtn span').textContent = state.halted ? 'Hold to resume' : 'Hold to stop all';
+  $('#orbTitle').textContent = state.halted ? 'All External Actions Paused' : 'Deterministic Guardrails Active';
+  $('#modeBadge').textContent = state.halted ? 'Halted' : 'Dry-Run Safe';
+
+  $('#kpiOpps').textContent = state.jobs.length;
+  $('#kpiPending').textContent = draftCount;
+  $('#kpiDupes').textContent = state.duplicates;
+  $('#kpiAudit').textContent = state.auditPct;
+
+  $('#navOpps').textContent = state.jobs.length;
+  $('#navPending').textContent = draftCount;
+  $('#navAudit').textContent = state.audit.length;
+
+  const sendBtn = $('#sendBtn');
+  sendBtn.textContent = state.dryRun ? `Test send (${readyCount})` : `Send approved (${readyCount})`;
+  sendBtn.disabled = !readyCount || state.halted;
+  $('#prepareBtn').disabled = state.halted;
+
+  $('#jobsList').innerHTML = jobs.length ? jobs.map(j => `
+    <button class="item-row" data-job="${j.id}">
+      <span class="score-pill">${Math.round(j.fit_score)}</span>
+      <span>
+        <div class="item-title">${esc(j.title)}</div>
+        <div class="item-sub">${esc(j.company)} · ${esc(j.location || j.location_tier)} · ₹${j.compensation_lpa} LPA</div>
+      </span>
+      <span class="tag-chip ok">${esc(j.status)}</span>
+    </button>
+    ${openJob === j.id ? `<div class="detail-box">Fit score: <b>${j.fit_score}</b>/100 · Tier: <b>${esc(j.location_tier)}</b></div>` : ''}
+  `).join('') : '<div style="color:var(--muted);padding:12px 0">No matching opportunities.</div>';
+
+  $('#mailList').innerHTML = mail.length ? mail.map(m => {
+    const [label, step, cls] = mapEmailStatus(m);
+    return `
+      <button class="item-row" data-mail="${m.id}">
+        <span class="score-pill">#${m.id}</span>
+        <span>
+          <div class="item-title">${esc(m.subject)}</div>
+          <div class="steps-bar">${[1,2,3].map(i=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div>
+        </span>
+        <span class="tag-chip ${cls}">${label}</span>
+      </button>
+      ${openMail === m.id ? `<div class="detail-box"><pre>${esc(m.body)}</pre>${m.status === 'DRAFT' ? `<button class="primary" data-approve="${m.id}">Approve Draft</button>` : ''}</div>` : ''}
+    `;
+  }).join('') : '<div style="color:var(--muted);padding:12px 0">No email drafts yet.</div>';
+
+  $('#auditList').innerHTML = state.audit.map(ev => `
+    <div class="audit-row">
+      <span><strong>${esc(ev.event_type)}</strong> · ${esc(ev.actor)}</span>
+      <span>${esc(ev.entity_type)} ${esc(ev.entity_id)}</span>
+    </div>
+  `).join('');
 }
 
-document.addEventListener('click',async e=>{
-  const j=e.target.closest('[data-job]'),m=e.target.closest('[data-mail]'),a=e.target.closest('[data-approve]');
-  if(a){try{await api.approve(+a.dataset.approve);toast('Approved');}catch(err){toast(err.message);}}
-  else if(j){open=open===j.dataset.job?null:j.dataset.job;}
-  else if(m){openMail=openMail===+m.dataset.mail?null:+m.dataset.mail;}
-  else return;
-  render();
-});
-$('#send').onclick=async()=>{try{const sent=await api.sendApproved();render();toast(state.dryRun?`Test send finished (${sent}). No email left your account.`:`Sent ${sent} email(s).`)}catch(err){toast(err.message)}};
-$('#prepare').onclick=async()=>{try{toast(await api.prepare());render();}catch(err){toast(err.message)}};
+$('#searchInput').addEventListener('input', e => { state.filter = e.target.value; render(); });
 
-/* Stop needs a deliberate hold to resume; stopping is instant. */
-const stop=$('#stop');let hold;
-async function setHalt(v){await api.stop(v);render();toast(v?'All sending stopped':'Sending resumed')}
-function down(){if(!state.halted){setHalt(true);return}stop.classList.add('holding');hold=setTimeout(()=>{stop.classList.remove('holding');setHalt(false)},900)}
-function up(){clearTimeout(hold);stop.classList.remove('holding')}
-stop.addEventListener('pointerdown',e=>{if(e.button===0)down()});
-['pointerup','pointerleave','pointercancel'].forEach(n=>stop.addEventListener(n,up));
-stop.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
-stop.addEventListener('keyup',up);
-
-api.load().then(render).catch(err => {
-  $('#connStatus').textContent = 'Backend offline: ' + err.message;
-  render();
+document.addEventListener('click', async e => {
+  const j = e.target.closest('[data-job]'), m = e.target.closest('[data-mail]'), a = e.target.closest('[data-approve]');
+  if(a){ try{ await api.approve(+a.dataset.approve); toast('Draft approved'); render(); }catch(err){ toast(err.message); } return; }
+  if(j){ openJob = openJob === +j.dataset.job ? null : +j.dataset.job; render(); return; }
+  if(m){ openMail = openMail === +m.dataset.mail ? null : +m.dataset.mail; render(); return; }
 });
+
+$('#sendBtn').onclick = async () => { try{ const n = await api.sendApproved(); render(); toast(`Test send complete (${n} sent)`); }catch(err){ toast(err.message); } };
+$('#prepareBtn').onclick = async () => { try{ toast(await api.prepare()); render(); }catch(err){ toast(err.message); } };
+
+const stopBtn = $('#stopBtn'); let hold;
+async function setHalt(v){ await api.stop(v); render(); toast(v ? 'All sending stopped' : 'System resumed'); }
+function down(){ if(!state.halted){ setHalt(true); return; } stopBtn.classList.add('holding'); hold = setTimeout(()=>{ stopBtn.classList.remove('holding'); setHalt(false); }, 900); }
+function up(){ clearTimeout(hold); stopBtn.classList.remove('holding'); }
+stopBtn.addEventListener('pointerdown', e => { if(e.button === 0) down(); });
+['pointerup','pointerleave','pointercancel'].forEach(n => stopBtn.addEventListener(n, up));
+
+api.load().then(render).catch(err => { $('#stateText').textContent = 'Offline: ' + err.message; render(); });
 </script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-  const box=$('#map');
-  if(!window.THREE){box.querySelector('.legend').textContent='3D view unavailable. Your matches are listed below.';return}
-  let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){box.querySelector('.legend').textContent='3D view unavailable. Your matches are listed below.';return}
-  R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
-  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,100),world=new THREE.Group();scene.add(world);
-  scene.add(new THREE.AmbientLight(0x8d7fb8,.7));const sun=new THREE.DirectionalLight(0xffe2b8,1.1);sun.position.set(4,8,6);scene.add(sun);
-  const ring=(r,o)=>{const p=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;p.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r))}world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0x8a78b8,transparent:true,opacity:o})))};
-  [1.4,2.4,3.4,4.4].forEach((r,i)=>ring(r,.5-i*.09));
-  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xf1edf8,flatShading:true,roughness:.35,metalness:.4}));core.position.y=.55;world.add(core);
+  const box = document.getElementById('orbBox');
+  if(!window.THREE) return;
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); }catch(e){ return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  box.prepend(renderer.domElement);
 
-  let nodes=[];
-  let dynamicGroup=new THREE.Group();
-  world.add(dynamicGroup);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  cam.position.z = 4.2;
 
-  window.rebuildMapNodes=function(){
-    while(dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
-    box.querySelectorAll('.tag').forEach(el=>el.remove());
-    nodes=state.jobs.map((j,i)=>{
-      const a=i/Math.max(state.jobs.length,1)*Math.PI*2+.5, r=Math.max(1.4,Math.min(4.4,1.4+(100-j.score)*.11)), h=.4+j.score/90;
-      const x=Math.cos(a)*r,z=Math.sin(a)*r;
-      const m=new THREE.Mesh(new THREE.OctahedronGeometry(.32),new THREE.MeshStandardMaterial({color:0xf0b565,emissive:0x5a3305,flatShading:true,metalness:.5,roughness:.3}));
-      m.position.set(x,h,z);m.userData.id=j.id;dynamicGroup.add(m);
-      dynamicGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0,z),new THREE.Vector3(x,h,z)]),new THREE.LineBasicMaterial({color:0xf0b565,transparent:true,opacity:.45})));
-      dynamicGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(x,0,z)]),new THREE.LineBasicMaterial({color:0x8a78b8,transparent:true,opacity:.3})));
-      const t=document.createElement('button');t.className='tag';t.dataset.job=j.id;t.textContent=`${j.co}  ${Math.round(j.score)}`;box.appendChild(t);
-      return {m,t};
-    });
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Subtle glowing wireframe/shell + inner luminous ribbons (matching reference orb)
+  const outerGeo = new THREE.IcosahedronGeometry(1.32, 4);
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: 0x7c5cff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.14
+  });
+  const outerSphere = new THREE.Mesh(outerGeo, outerMat);
+  group.add(outerSphere);
+
+  const innerGeo = new THREE.TorusKnotGeometry(0.76, 0.22, 160, 28, 2, 3);
+  const innerMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x4c1d95,
+    emissiveIntensity: 0.85,
+    roughness: 0.2,
+    metalness: 0.8,
+    transparent: true,
+    opacity: 0.82
+  });
+  const innerRibbon = new THREE.Mesh(innerGeo, innerMat);
+  group.add(innerRibbon);
+
+  const rimGeo = new THREE.RingGeometry(1.34, 1.38, 96);
+  const rimMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+  const rim = new THREE.Mesh(rimGeo, rimMat);
+  group.add(rim);
+
+  scene.add(new THREE.AmbientLight(0x8b5cf6, 0.8));
+  const p1 = new THREE.PointLight(0x38bdf8, 2.2, 10); p1.position.set(2.5, 2, 3); scene.add(p1);
+  const p2 = new THREE.PointLight(0xc084fc, 1.8, 10); p2.position.set(-2.5, -2, 2); scene.add(p2);
+
+  let drag = null, velX = 0, velY = 0;
+  const c = renderer.domElement;
+  c.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY}; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => {
+    if(!drag) return;
+    velY = (e.clientX - drag.x) * 0.008;
+    velX = (e.clientY - drag.y) * 0.008;
+    group.rotation.y += velY;
+    group.rotation.x += velX;
+    drag = {x: e.clientX, y: e.clientY};
   };
-  window.rebuildMapNodes();
+  c.onpointerup = c.onpointercancel = () => drag = null;
 
-  let rot=0,drag=null,vel=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches,c=R.domElement,v=new THREE.Vector3();
-  c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
-  c.onpointermove=e=>{if(drag!==null){vel=(e.clientX-drag)*.006;rot+=vel;drag=e.clientX}};
-  c.onpointerup=c.onpointercancel=()=>drag=null;
-  function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const k=Math.max(1,1.35/cam.aspect);cam.position.set(0,7*k,11*k);cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
-  new ResizeObserver(size).observe(box);size();
+  function resize(){
+    const w = box.clientWidth, h = box.clientHeight;
+    if(!w || !h) return;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(box);
+  resize();
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (function loop(){
-    if(drag===null){rot+=vel+(still?0:.0012);vel*=.93}
-    world.rotation.y=rot;if(!still)core.rotation.y+=.004;
-    nodes.forEach(n=>{n.m.scale.setScalar(n.m.userData.id===open?1.6:1);n.m.getWorldPosition(v).project(cam);n.t.style.left=(v.x+1)/2*box.clientWidth+'px';n.t.style.top=(1-v.y)/2*box.clientHeight+'px'});
-    R.render(scene,cam);requestAnimationFrame(loop);
+    if(!drag){
+      group.rotation.y += velY + (still ? 0 : 0.0035);
+      group.rotation.x += velX;
+      velX *= 0.92;
+      velY *= 0.92;
+    }
+    innerRibbon.rotation.z += still ? 0 : 0.0025;
+    rim.lookAt(cam.position);
+    renderer.render(scene, cam);
+    requestAnimationFrame(loop);
   })();
-  render();
 })();
 </script>
 </body>
