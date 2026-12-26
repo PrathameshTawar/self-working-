@@ -1,0 +1,29 @@
+# Permanent Do-Not-Send / Bounce Blocklist
+# Seeded from the Dec 21-26 Gmail bounce & rejection audit.
+# Format: one lowercase email per line (comments start with #).
+
+ketan.dev@gmail.com
+robert@lume.ai
+madhuk@lentra.ai
+sanya.nagpal@leena.ai
+mike@layuplabs.ai
+shuangling@inspectmind.ai
+pranav@usehaven.ai
+pranav@withguardian.ai
+pritee@flyflow.ai
+raiwadhwa@morganstanley.com
+scottwu@cognition.com
+vasundharamudgil@openai.com
+deepa.makhija@gupshup.io
+pk@eightfold.ai
+rakshita@easyeat.ai
+supriya.shonu@deeptek.ai
+jyoti.g@commerceiq.ai
+radhika.boppana@blackstraw.ai
+info@cogninodetechnologies.net
+dharmendra.rawat@lumiq.ai
+priyom.barooah@kritikalvision.ai
+skuppuswamy@nvidia.com
+idcjobs@microsoft.com
+himanshu@athina.ai
+kasyap@trychatter.ai
