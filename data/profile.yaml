@@ -1,0 +1,79 @@
+# Canonical Profile of Verified Facts (Phase 0)
+# The Fact-Checker rejects any outreach draft that claims skills, companies,
+# titles, metrics, or links not present in this file.
+# Update this file with your complete resume details before running live sends.
+
+candidate:
+  name: "Prathamesh Tawar"
+  preferred_name: "Pratham"
+  location: "India"
+  remote_eligible: true
+  github: "https://github.com/PrathameshTawar"
+  x_handle: ""
+  linkedin: ""
+  email: ""
+
+target_roles:
+  titles:
+    - "AI Engineer"
+    - "Founding AI Engineer"
+    - "Agentic Systems Engineer"
+    - "Backend AI Engineer"
+  location_policy:
+    first_preference: "Pune, Maharashtra (onsite, hybrid, or remote)"
+    india_relocation_ok: true
+    international_remote_from_india: true
+    international_relocation: "separately_evaluated"
+    ranking_weights:
+      technical_suitability: 0.30
+      compensation: 0.25
+      company_and_growth: 0.15
+      location_preference: 0.15
+      role_quality: 0.10
+      work_arrangement: 0.05
+    location_scores:
+      pune: 100
+      international_remote_india: 90
+      other_indian_cities: 85
+      international_relocation: 50
+  work_mode: "Pune-first (any), India-wide with relocation, or International Remote from India"
+  target_comp_inr_lpa: "60-70 LPA"
+  note: "Prioritize paid full-time engineering roles (Pune first, India relocation OK, or international remote); never pitch internships unless explicitly configured."
+
+experience:
+  - company: "Gigze"
+    role: "AI Engineer"
+    verified_skills:
+      - "Agentic Systems"
+      - "RAG"
+      - "LangGraph"
+      - "FastAPI"
+      - "AWS"
+    highlights:
+      - "Built agentic systems and RAG pipelines using LangGraph, FastAPI, and AWS."
+  - company: "Wells Fargo"
+    role: "Software Engineer"
+    verified_skills:
+      - "Software Engineering"
+      - "Backend Systems"
+    highlights:
+      - "Previously worked as a Software Engineer at Wells Fargo."
+
+verified_skills:
+  - "Python"
+  - "LangGraph"
+  - "FastAPI"
+  - "RAG"
+  - "Agentic Systems"
+  - "AWS"
+  - "SQLite"
+  - "PostgreSQL"
+
+forbidden_claims:
+  # Claims the checker should explicitly block unless added to experience above
+  - "PhD"
+  - "10+ years"
+  - "YC founder"
+  - "ex-Google"
+  - "ex-OpenAI"
+  - "internship"
