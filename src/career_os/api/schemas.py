@@ -161,3 +161,14 @@ class XDraftRequest(BaseModel):
     is_public_reply: bool = False
 
 
+class ATSBoardTarget(BaseModel):
+    ats: str = Field(..., pattern="^(greenhouse|lever|ashby)$")
+    board_token: str
+    company: str
+
+
+class ContactFileImportRequest(BaseModel):
+    filename: str
+    content_base64: str
+
+

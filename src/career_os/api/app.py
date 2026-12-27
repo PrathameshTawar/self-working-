@@ -11,11 +11,13 @@ from sqlalchemy.orm import Session
 
 from career_os.api.deps import get_db, get_kill_switch, record_audit, require_auth, set_kill_switch
 from career_os.api.schemas import (
+    ATSBoardTarget,
     ApprovalCreate,
     ApprovalDecision,
     ApprovalOut,
     AuditEventOut,
     ContactCreate,
+    ContactFileImportRequest,
     ContactOut,
     EmailDraftOut,
     InterviewPrepRequest,
@@ -33,7 +35,13 @@ from career_os.database import build_engine, create_session_factory, init_db_sch
 from career_os.drafter import generate_email_draft
 from career_os.gmail_client import DryRunTransport
 from career_os.interview_prep import build_interview_prep
-from career_os.job_scout import sanitize_job_text, score_technical_suitability
+from career_os.job_scout import (
+    fetch_ashby_board,
+    fetch_greenhouse_board,
+    fetch_lever_board,
+    sanitize_job_text,
+    score_technical_suitability,
+)
 from career_os.models import (
     ApprovalRecord,
     AuditEventRecord,
@@ -108,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         actor: str = Depends(require_auth),
     ) -> dict:
         set_kill_switch(db, active=True, reason=req.reason, actor=actor)
+        db.commit()
         return {"kill_switch": True, "reason": req.reason}
 
     @app.post("/api/v1/system/resume")
@@ -116,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         actor: str = Depends(require_auth),
     ) -> dict:
         set_kill_switch(db, active=False, reason="Resumed by user", actor=actor)
+        db.commit()
         return {"kill_switch": False}
 
     @app.get("/api/v1/system/quality-metrics")
@@ -166,7 +176,68 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=409, detail="Contact email already exists")
 
         record_audit(db, "contact_created", actor, "contact", rec.id, {"email": rec.email})
+        db.commit()
+        db.refresh(rec)
         return rec
+
+    @app.post("/api/v1/contacts/import-file")
+    def import_contacts_file(
+        payload: ContactFileImportRequest,
+        db: Session = Depends(get_db),
+        actor: str = Depends(require_auth),
+    ) -> dict:
+        import base64
+        import csv
+        import io
+        import tempfile
+        from pathlib import Path
+        from career_os.excel_sync import import_targets_from_xlsx
+
+        raw = base64.b64decode(payload.content_base64)
+        lower_name = payload.filename.lower()
+        if lower_name.endswith(".xlsx"):
+            with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
+                tmp.write(raw)
+                tmp_path = Path(tmp.name)
+            try:
+                return import_targets_from_xlsx(tmp_path, db, cfg)
+            finally:
+                tmp_path.unlink(missing_ok=True)
+
+        blocklist = load_blocklist(cfg.do_not_send_path)
+        stats = {"imported": 0, "skipped_blocklist": 0, "skipped_invalid": 0, "skipped_duplicate": 0}
+        text = raw.decode("utf-8-sig", errors="replace")
+        reader = csv.DictReader(io.StringIO(text))
+        for row in reader:
+            email = (row.get("email") or row.get("Email") or "").strip().lower()
+            if not email:
+                stats["skipped_invalid"] += 1
+                continue
+            check = verify_email(email, blocklist=blocklist)
+            if not check.valid:
+                if check.reason == "in_do_not_send_blocklist":
+                    stats["skipped_blocklist"] += 1
+                else:
+                    stats["skipped_invalid"] += 1
+                continue
+            if db.scalar(select(ContactRecord).where(ContactRecord.email == email)) is not None:
+                stats["skipped_duplicate"] += 1
+                continue
+            rec = ContactRecord(
+                name=(row.get("name") or row.get("Name") or "there").strip(),
+                email=email,
+                company=(row.get("company") or row.get("Company") or "").strip(),
+                role=(row.get("role") or row.get("Role") or "").strip(),
+                contact_type=(row.get("contact_type") or "recruiter").strip().lower(),
+                notes=(row.get("notes") or "").strip(),
+                mx_valid=True,
+                status="active",
+            )
+            db.add(rec)
+            stats["imported"] += 1
+        record_audit(db, "contacts_file_imported", actor, "contact", payload.filename, stats)
+        db.commit()
+        return stats
 
     # --- Opportunities & State Machine ---
 
@@ -535,6 +606,74 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
 
         return {"ingested": ingested, "duplicates": duplicates, "flagged_injections": flagged_injections}
+
+    @app.post("/api/v1/opportunities/discover")
+    def discover_from_ats(
+        boards: list[ATSBoardTarget],
+        ai_only: bool = True,
+        db: Session = Depends(get_db),
+        actor: str = Depends(require_auth),
+    ) -> dict:
+        profile = load_profile(cfg.profile_path)
+        fetched = 0
+        ingested = 0
+        duplicates = 0
+        errors: list[str] = []
+
+        for b in boards:
+            try:
+                if b.ats == "greenhouse":
+                    jobs = fetch_greenhouse_board(b.board_token, b.company)
+                elif b.ats == "lever":
+                    jobs = fetch_lever_board(b.board_token, b.company)
+                else:
+                    jobs = fetch_ashby_board(b.board_token, b.company)
+                fetched += len(jobs)
+            except Exception as exc:
+                errors.append(f"{b.company} ({b.ats}): {exc}")
+                continue
+
+            for j in jobs:
+                if ai_only and not any(
+                    kw in f"{j.title} {j.description}".lower()
+                    for kw in ("ai", "agent", "llm", "ml", "machine learning", "rag", "python", "backend")
+                ):
+                    continue
+                existing = db.scalar(
+                    select(OpportunityRecord).where(
+                        OpportunityRecord.source == j.source,
+                        OpportunityRecord.external_id == j.external_id,
+                    )
+                )
+                if existing is not None:
+                    duplicates += 1
+                    continue
+                tech_score, _ = score_technical_suitability(j.title, j.description, profile)
+                breakdown = score_opportunity(
+                    technical_suitability=tech_score,
+                    compensation_lpa=0.0,
+                    company_and_growth=80.0,
+                    location=j.location,
+                    location_tier=j.location_tier,
+                )
+                rec = OpportunityRecord(
+                    source=j.source,
+                    external_id=j.external_id,
+                    title=j.title,
+                    company=j.company,
+                    location=j.location,
+                    location_tier=j.location_tier,
+                    compensation_lpa=0.0,
+                    fit_score=breakdown.total_score,
+                    url=j.url,
+                    status="RANKED",
+                    evidence_json=breakdown.model_dump_json(),
+                )
+                db.add(rec)
+                ingested += 1
+        record_audit(db, "ats_discovery_run", actor, "opportunity", "batch", {"fetched": fetched, "ingested": ingested})
+        db.commit()
+        return {"fetched": fetched, "ingested": ingested, "duplicates": duplicates, "errors": errors}
 
     @app.post("/api/v1/interviews/prep")
     def generate_interview_prep(

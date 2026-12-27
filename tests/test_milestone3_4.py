@@ -139,3 +139,13 @@ def test_ingest_dedup_interview_prep_and_x_draft(client: TestClient) -> None:
     assert r_x.status_code == 200
     assert r_x.json()["manual_send_only"] is True
     assert "github.com/PrathameshTawar" in r_x.json()["draft"]
+
+
+def test_contacts_file_import_and_ats_discover_error_handling(client: TestClient) -> None:
+    import base64
+    csv_data = "name,email,company,role,contact_type\nBad,bad-email,Co,HR,recruiter\nKetan,ketan.dev@gmail.com,Co,HR,recruiter\n"
+    encoded = base64.b64encode(csv_data.encode("utf-8")).decode("utf-8")
+    r = client.post("/api/v1/contacts/import-file", json={"filename": "hr.csv", "content_base64": encoded})
+    assert r.status_code == 200
+    assert r.json()["skipped_invalid"] == 1
+    assert r.json()["skipped_blocklist"] == 1

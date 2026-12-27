@@ -270,6 +270,15 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
     <div id="tab-opportunities" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
       <div class="top-row"><div><h1>Opportunities</h1><p>Discover, verify, and rank jobs by Pune preference, compensation, and relocation impact.</p></div></div>
       <div class="panel">
+        <div class="panel-head"><h2>Discover Live ATS Jobs</h2><span class="panel-sub">Greenhouse · Lever · Ashby (public boards, no login)</span></div>
+        <div class="form-grid">
+          <select id="atsType"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option></select>
+          <input id="atsToken" placeholder="Board token / slug (e.g. anthropic, vercel)">
+          <input id="atsCompany" placeholder="Company display name">
+          <button class="primary" id="discoverBtn">Fetch & Rank Live Jobs</button>
+        </div>
+      </div>
+      <div class="panel">
         <div class="panel-head"><h2>Add & Rank Opportunity</h2><span class="panel-sub">Runs Pune-first + Relocation Intelligence</span></div>
         <div class="form-grid">
           <input id="oppTitle" placeholder="Role title (e.g. Founding AI Engineer)">
@@ -295,6 +304,13 @@ body.halted .dot{background:var(--coral);box-shadow:0 0 8px var(--coral)}
     <!-- NETWORK TAB -->
     <div id="tab-network" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px">
       <div class="top-row"><div><h1>Network</h1><p>Recruiters & founders verified against syntax, DNS MX records, and your permanent bounce blocklist.</p></div></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Import & Clean CSV / Excel (.xlsx)</h2><span class="panel-sub">Removes blocklisted, invalid, and dead-MX emails</span></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input type="file" id="contactFile" accept=".csv,.xlsx" style="max-width:340px">
+          <button class="primary" id="importFileBtn">Clean & Import List</button>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-head"><h2>Add Verified Contact</h2></div>
         <div class="form-grid">
@@ -617,6 +633,34 @@ $('#ipBtn').onclick = async () => {
 };
 
 $('#stopBtn').onclick = async () => { await api.toggleStop(); render(); toast(state.halted ? 'Kill switch ACTIVATED' : 'System RESUMED'); };
+
+$('#discoverBtn').onclick = async () => {
+  const token = $('#atsToken').value.trim(), comp = $('#atsCompany').value.trim() || token;
+  if(!token){ toast('Enter a board token'); return; }
+  const r = await fetch('/api/v1/opportunities/discover', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify([{ ats: $('#atsType').value, board_token: token, company: comp }])
+  });
+  const d = await r.json();
+  await api.load(); render();
+  toast(d.errors?.length ? d.errors[0] : `Fetched ${d.fetched}, ingested ${d.ingested} AI roles`);
+};
+
+$('#importFileBtn').onclick = async () => {
+  const file = $('#contactFile').files?.[0];
+  if(!file){ toast('Choose a .csv or .xlsx file first'); return; }
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const r = await fetch('/api/v1/contacts/import-file', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ filename: file.name, content_base64: btoa(bin) })
+  });
+  const d = await r.json();
+  await api.load(); render();
+  toast(`Imported ${d.imported} · Skipped ${d.skipped_blocklist || 0} blocked, ${d.skipped_invalid || 0} invalid`);
+};
 
 api.load().then(render).catch(err => { $('#stateText').textContent = 'Offline: ' + err.message; render(); });
 </script>

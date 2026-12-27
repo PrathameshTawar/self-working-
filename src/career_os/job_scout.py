@@ -127,3 +127,19 @@ def fetch_greenhouse_board(board_token: str, company: str, client: httpx.Client 
     resp = c.get(url)
     resp.raise_for_status()
     return parse_greenhouse_jobs(company, resp.json())
+
+
+def fetch_lever_board(company_slug: str, company: str, client: httpx.Client | None = None) -> list[DiscoveredJob]:
+    url = f"https://api.lever.co/v0/postings/{company_slug}?mode=json"
+    c = client or httpx.Client(timeout=15.0)
+    resp = c.get(url)
+    resp.raise_for_status()
+    return parse_lever_jobs(company, resp.json())
+
+
+def fetch_ashby_board(board_name: str, company: str, client: httpx.Client | None = None) -> list[DiscoveredJob]:
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{board_name}"
+    c = client or httpx.Client(timeout=15.0)
+    resp = c.get(url)
+    resp.raise_for_status()
+    return parse_ashby_jobs(company, resp.json())
